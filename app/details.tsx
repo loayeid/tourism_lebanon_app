@@ -1,35 +1,77 @@
 import React, { useState, useEffect } from "react";
-import { View, Text, Image, StyleSheet, Button, ScrollView, Dimensions, Alert } from "react-native";
+import { View, Text, Image, StyleSheet, Button, ScrollView, Dimensions, Alert, TouchableOpacity } from "react-native";
 import { useLocalSearchParams } from "expo-router";
 import { WebView } from "react-native-webview";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import * as i18n from "i18n-js";
+
+i18n.translations = {
+  en: {
+    places: {
+      "1": {
+        name: "Baalbek",
+        description: "Famous Roman ruins and temples. Baalbek is one of the most spectacular archaeological sites in Lebanon, with a rich history dating back to Roman times.",
+        history: "Baalbek was known as Heliopolis during the Roman Empire and is home to some of the largest and best-preserved Roman temples in the world.",
+      },
+      "2": {
+        name: "Jeita Grotto",
+        description: "Magnificent limestone caves. Jeita Grotto is a system of two separate, but interconnected, karstic limestone caves.",
+        history: "Jeita Grotto has been a finalist in the New7Wonders of Nature competition and is a major tourist attraction in Lebanon.",
+      },
+    },
+    addToFavorites: "Add to Favorites",
+    addedToFavorites: "Added to Favorites",
+    prev: "Prev",
+    next: "Next",
+    notFound: "Place not found.",
+    language: "العربية",
+  },
+  ar: {
+    places: {
+      "1": {
+        name: "بعلبك",
+        description: "أطلال رومانية مشهورة ومعابد. بعلبك من أكثر المواقع الأثرية روعة في لبنان وتاريخها غني يعود للعصر الروماني.",
+        history: "كانت بعلبك تعرف باسم هيليوبوليس في العصر الروماني وتضم بعض أكبر وأفضل المعابد الرومانية المحفوظة في العالم.",
+      },
+      "2": {
+        name: "مغارة جعيتا",
+        description: "كهوف من الحجر الجيري رائعة. مغارة جعيتا عبارة عن نظام من كهفين منفصلين لكن متصلين من الحجر الجيري الكارستي.",
+        history: "كانت مغارة جعيتا من المتأهلين النهائيين في مسابقة عجائب الدنيا السبع الطبيعية وهي من أهم المعالم السياحية في لبنان.",
+      },
+    },
+    addToFavorites: "أضف إلى المفضلة",
+    addedToFavorites: "تمت الإضافة إلى المفضلة",
+    prev: "السابق",
+    next: "التالي",
+    notFound: "المعلم غير موجود.",
+    language: "English",
+  },
+};
+i18n.locale = "en";
+i18n.fallbacks = true;
 
 const places = [
   {
     id: "1",
-    name: "Baalbek",
     images: [
       "https://upload.wikimedia.org/wikipedia/commons/d/d2/Baalbek-temple-ruins.jpg",
       "https://upload.wikimedia.org/wikipedia/commons/2/2e/Baalbek_Temple_of_Bacchus.jpg",
     ],
-    description: "Famous Roman ruins and temples. Baalbek is one of the most spectacular archaeological sites in Lebanon, with a rich history dating back to Roman times.",
-    history: "Baalbek was known as Heliopolis during the Roman Empire and is home to some of the largest and best-preserved Roman temples in the world.",
-    video: "https://www.youtube.com/embed/VIDEO_ID_1", // Replace with actual video URL if available
+    video: "https://www.youtube.com/embed/VIDEO_ID_1",
   },
   {
     id: "2",
-    name: "Jeita Grotto",
     images: [
       "https://upload.wikimedia.org/wikipedia/commons/4/48/Jeita_Grotto.jpg",
       "https://upload.wikimedia.org/wikipedia/commons/6/6e/Jeita_Grotto_Upper_Gallery.jpg",
     ],
-    description: "Magnificent limestone caves. Jeita Grotto is a system of two separate, but interconnected, karstic limestone caves.",
-    history: "Jeita Grotto has been a finalist in the New7Wonders of Nature competition and is a major tourist attraction in Lebanon.",
-    video: "https://www.youtube.com/embed/VIDEO_ID_2", // Replace with actual video URL if available
+    video: "https://www.youtube.com/embed/VIDEO_ID_2",
   },
 ];
 
 export default function DetailsScreen() {
+  const [locale, setLocale] = useState("en");
+  i18n.locale = locale;
   const { id } = useLocalSearchParams<{ id: string }>();
   const place = places.find((p) => p.id === id);
   const [favorite, setFavorite] = useState(false);
@@ -51,7 +93,7 @@ export default function DetailsScreen() {
   if (!place) {
     return (
       <View style={styles.container}>
-        <Text>Place not found.</Text>
+        <Text>{i18n.default.t("notFound")}</Text>
       </View>
     );
   }
@@ -80,7 +122,11 @@ export default function DetailsScreen() {
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
-      <Text style={styles.header}>{place.name}</Text>
+      <TouchableOpacity onPress={() => setLocale(locale === "en" ? "ar" : "en")}
+        style={{ alignSelf: "flex-end", marginBottom: 8, padding: 6, borderRadius: 8, backgroundColor: "#eee" }}>
+        <Text style={{ fontWeight: "bold" }}>{i18n.default.t("language")}</Text>
+      </TouchableOpacity>
+      <Text style={styles.header}>{i18n.default.t(`places.${place.id}.name`)}</Text>
       <View style={styles.carouselContainer}>
         <Image source={{ uri: place.images[carouselIndex] }} style={styles.image} />
         <View style={styles.carouselButtons}>
@@ -102,8 +148,8 @@ export default function DetailsScreen() {
           ))}
         </View>
       </View>
-      <Text style={styles.desc}>{place.description}</Text>
-      <Text style={styles.history}>{place.history}</Text>
+  <Text style={styles.desc}>{i18n.default.t(`places.${place.id}.description`)}</Text>
+  <Text style={styles.history}>{i18n.default.t(`places.${place.id}.history`)}</Text>
       {place.video && (
         <View style={{ width: '100%', height: 200, marginVertical: 12, borderRadius: 12, overflow: 'hidden' }}>
           <WebView
@@ -114,7 +160,7 @@ export default function DetailsScreen() {
         </View>
       )}
       <Button
-        title={favorite ? "Added to Favorites" : "Add to Favorites"}
+        title={favorite ? i18n.default.t("addedToFavorites") : i18n.default.t("addToFavorites")}
         onPress={handleFavorite}
         color={favorite ? "#FFD700" : undefined}
       />
